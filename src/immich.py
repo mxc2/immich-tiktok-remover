@@ -53,7 +53,7 @@ def getAllAssets():
     }
 
     if searchArchived:
-        payload["isArchived"] = True
+        payload["visibility"] = "archive"
 
     while next_page:
 
@@ -65,7 +65,11 @@ def getAllAssets():
             assets = data.get("assets", {})
             items = assets.get("items", [])
             all_assets.extend(items)
+            # Immich returns nextPage as a string ("2"), but the search
+            # endpoint validates page as a number, so it must be converted.
             next_page = assets.get("nextPage")
+            if next_page is not None:
+                next_page = int(next_page)
         else:
             print("Error while trying to connect to Immich:", response.text)
             break
